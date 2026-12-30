@@ -6,7 +6,7 @@ import { Space_Grotesk } from 'next/font/google'
 
 const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' })
 
-const description = 'HIVEMIND is a memecoin with a live on-chain holder network on Solana. $HIVE launches soon on Pump.fun.'
+const description = 'HIVEMIND is a memecoin with a live on-chain holder network on Solana. $HIVE is live on Pump.fun.'
 
 export const metadata: Metadata = {
   title: 'HIVEMIND | $HIVE on Solana',
