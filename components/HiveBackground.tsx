@@ -5,76 +5,108 @@ import { useEffect, useRef } from 'react'
 const R = 34
 const W = Math.sqrt(3) * R
 
-/** Honeycomb that lights up around the cursor and pulses on its own. */
+type Cell = { x: number; y: number; glow: number; violet: boolean }
+
+/**
+ * Honeycomb that lights up around the cursor. The grid is painted once; only lit
+ * cells are redrawn, at 30fps, and nothing runs while the page is scrolling.
+ */
 export default function HiveBackground() {
-  const ref = useRef<HTMLCanvasElement>(null)
+  const gridRef = useRef<HTMLCanvasElement>(null)
+  const glowRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const canvas = ref.current!
-    const ctx = canvas.getContext('2d')!
+    const grid = gridRef.current!
+    const glow = glowRef.current!
+    const gridCtx = grid.getContext('2d')!
+    const ctx = glow.getContext('2d')!
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let cells: { x: number; y: number; glow: number; violet: boolean }[] = []
-    let mouse = { x: -999, y: -999 }
-    let raf = 0
-    let frame = 0
+    let cells: Cell[] = []
+    const lit = new Set<Cell>()
+    let timer: ReturnType<typeof setInterval> | undefined
+    let scrolledAt = 0
+    let ticks = 0
 
-    const hex = (x: number, y: number) => {
-      ctx.beginPath()
+    const hex = (c: CanvasRenderingContext2D, x: number, y: number) => {
+      c.beginPath()
       for (let i = 0; i < 6; i++) {
         const a = (Math.PI / 3) * i + Math.PI / 6
-        ctx.lineTo(x + (R - 2) * Math.cos(a), y + (R - 2) * Math.sin(a))
+        c.lineTo(x + (R - 2) * Math.cos(a), y + (R - 2) * Math.sin(a))
       }
-      ctx.closePath()
-    }
-
-    const draw = () => {
-      if (!still && ++frame % 18 === 0 && cells.length) {
-        cells[Math.floor(Math.random() * cells.length)].glow = 1
-      }
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
-      for (const c of cells) {
-        const near = Math.max(0, 1 - Math.hypot(c.x - mouse.x, c.y - mouse.y) / 170)
-        c.glow = Math.max(c.glow * 0.975, near)
-        const rgb = c.violet ? '153,69,255' : '20,241,149'
-        hex(c.x, c.y)
-        ctx.strokeStyle = 'rgba(255,255,255,0.035)'
-        ctx.stroke()
-        if (c.glow > 0.02) {
-          ctx.strokeStyle = `rgba(${rgb},${c.glow * 0.45})`
-          ctx.stroke()
-          ctx.fillStyle = `rgba(${rgb},${c.glow * 0.07})`
-          ctx.fill()
-        }
-      }
-      if (!still) raf = requestAnimationFrame(draw)
+      c.closePath()
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = window.innerWidth * dpr
-      canvas.height = window.innerHeight * dpr
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      grid.width = glow.width = window.innerWidth
+      grid.height = glow.height = window.innerHeight
       cells = []
+      lit.clear()
+      gridCtx.strokeStyle = 'rgba(255,255,255,0.035)'
       for (let row = 0; row * R * 1.5 < window.innerHeight + R; row++) {
         for (let col = 0; col * W < window.innerWidth + W; col++) {
           const x = col * W + (row % 2 ? W / 2 : 0)
-          cells.push({ x, y: row * R * 1.5, glow: 0, violet: x < window.innerWidth / 2 })
+          const cell = { x, y: row * R * 1.5, glow: 0, violet: x < window.innerWidth / 2 }
+          cells.push(cell)
+          hex(gridCtx, cell.x, cell.y)
+          gridCtx.stroke()
         }
       }
-      if (still) draw()
     }
-    const move = (e: PointerEvent) => { mouse = { x: e.clientX, y: e.clientY } }
+
+    const draw = () => {
+      if (document.hidden || performance.now() - scrolledAt < 200) return
+      if (++ticks % 12 === 0 && cells.length) {
+        const cell = cells[Math.floor(Math.random() * cells.length)]
+        cell.glow = 1
+        lit.add(cell)
+      }
+      ctx.clearRect(0, 0, glow.width, glow.height)
+      for (const c of lit) {
+        c.glow *= 0.95
+        if (c.glow < 0.03) {
+          lit.delete(c)
+          continue
+        }
+        const rgb = c.violet ? '153,69,255' : '20,241,149'
+        hex(ctx, c.x, c.y)
+        ctx.strokeStyle = `rgba(${rgb},${c.glow * 0.45})`
+        ctx.fillStyle = `rgba(${rgb},${c.glow * 0.07})`
+        ctx.stroke()
+        ctx.fill()
+      }
+    }
+
+    const move = (e: PointerEvent) => {
+      for (const c of cells) {
+        const near = 1 - Math.hypot(c.x - e.clientX, c.y - e.clientY) / 130
+        if (near > c.glow) {
+          c.glow = near
+          lit.add(c)
+        }
+      }
+    }
+    const scroll = () => { scrolledAt = performance.now() }
 
     resize()
-    if (!still) draw()
     window.addEventListener('resize', resize)
-    window.addEventListener('pointermove', move)
+    if (!still) {
+      timer = setInterval(draw, 33)
+      window.addEventListener('pointermove', move, { passive: true })
+      window.addEventListener('scroll', scroll, { passive: true })
+    }
     return () => {
-      cancelAnimationFrame(raf)
+      clearInterval(timer)
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', move)
+      window.removeEventListener('scroll', scroll)
     }
   }, [])
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 h-full w-full" />
+  const cls = 'pointer-events-none fixed inset-0 h-full w-full'
+  return (
+    <>
+      <canvas ref={gridRef} aria-hidden className={cls} />
+      <canvas ref={glowRef} aria-hidden className={cls} />
+    </>
+  )
 }

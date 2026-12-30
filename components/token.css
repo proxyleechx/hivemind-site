@@ -1,0 +1,55 @@
+.tk { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 768px) { .tk { grid-template-columns: 0.9fr 1.1fr; } }
+
+.tk-stage { position: relative; width: min(100%, 340px); aspect-ratio: 1; justify-self: center; perspective: 900px; }
+.tk-coin { position: absolute; inset: 19%; transform-style: preserve-3d; animation: tk-turn 9s cubic-bezier(0.6, 0, 0.4, 1) infinite; }
+.tk-face { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; }
+.tk-back { transform: rotateY(180deg); }
+.tk-face svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #1b0f38; stroke: #b98aff; stroke-width: 2; stroke-linejoin: round; }
+.tk-back svg { fill: #06281d; stroke: #14f195; }
+.tk-face img { position: relative; width: 56%; }
+.tk-face span { position: relative; font-family: var(--font-display), sans-serif; font-size: 2rem; font-weight: 700; }
+@keyframes tk-turn { 0%, 30% { transform: rotateY(0); } 50%, 80% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+
+/* The two networks the coin lives on circle it */
+.tk-orbit { position: absolute; inset: 3%; border: 1px dashed rgba(255, 255, 255, 0.18); border-radius: 50%; animation: tk-spin 16s linear infinite; }
+.tk-moon {
+  position: absolute;
+  top: -26px;
+  left: calc(50% - 26px);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #10101b;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: tk-spin 16s linear infinite reverse;
+}
+.tk-moon-2 { top: auto; bottom: -26px; }
+.tk-moon img, .tk-moon svg { width: 28px; }
+@keyframes tk-spin { to { transform: rotate(360deg); } }
+
+.tk-rows { margin-top: 1.5rem; display: grid; gap: 0.75rem; }
+.tk-rows li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(153, 69, 255, 0.4);
+  background: #110d22;
+  padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+  font-weight: 600;
+}
+.tk-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #24104a; }
+.tk-icon img, .tk-icon svg { width: 22px; }
+
+/* Rows dock in once, after the section is seen; visible by default */
+.tk-in li { animation: tk-dock 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.tk-in li:nth-child(2) { animation-delay: 0.12s; }
+.tk-in li:nth-child(3) { animation-delay: 0.24s; }
+@keyframes tk-dock { from { opacity: 0; transform: translateX(60px); clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-coin, .tk-orbit, .tk-moon, .tk-in li { animation: none; }
+}

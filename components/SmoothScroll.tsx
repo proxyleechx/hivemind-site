@@ -15,7 +15,7 @@ export default function SmoothScroll() {
       lenis?.destroy()
       lenis = media.matches
         ? null
-        : new Lenis({ autoRaf: true, lerp: 0.085, anchors: { offset: -NAV_OFFSET } })
+        : new Lenis({ autoRaf: true, lerp: 0.12, anchors: { offset: -NAV_OFFSET } })
       // Without Lenis, native anchor jumps still need to clear the navbar.
       document.documentElement.style.scrollPaddingTop = lenis ? '' : `${NAV_OFFSET}px`
     }

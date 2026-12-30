@@ -1,22 +1,9 @@
 import type { NextRequest } from 'next/server'
 import { getMint } from '../../../lib/mint'
+import { rpc } from '../../../lib/rpc'
 
-const RPC = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com'
 const SYSTEM_PROGRAM = '11111111111111111111111111111111'
 const TTL = 10_000
-
-async function rpc(method: string, params: unknown[]) {
-  const res = await fetch(RPC, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    cache: 'no-store',
-    signal: AbortSignal.timeout(8000),
-  })
-  const json = await res.json()
-  if (!res.ok || json.error) throw new Error(`${method} failed`)
-  return json.result
-}
 
 async function supply(MINT: string) {
   return Number((await rpc('getTokenSupply', [MINT])).value.uiAmountString)
@@ -37,7 +24,7 @@ async function topHolders(MINT: string) {
     if (owner) byOwner.set(owner, (byOwner.get(owner) ?? 0) + (r.uiAmount ?? 0))
   })
 
-  const top = [...byOwner].filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]).slice(0, 10)
+  const top = [...byOwner].filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]).slice(0, 20)
   const owners = top.length ? await accounts(top.map(([owner]) => owner)) : []
 
   return {

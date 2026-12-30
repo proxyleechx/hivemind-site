@@ -7,9 +7,8 @@ import './nav.css'
 
 const LINKS = [
   { id: 'home', label: 'Home' },
-  { id: 'holders', label: 'Holders' },
+  { id: 'holders', label: 'Hive' },
   { id: 'token', label: 'Token' },
-  { id: 'roadmap', label: 'Roadmap' },
   { id: 'community', label: 'Community' },
 ]
 
@@ -18,6 +17,17 @@ export default function Nav() {
   const [active, setActive] = useState('home')
   const [pill, setPill] = useState({ x: 0, w: 0 })
   const listRef = useRef<HTMLUListElement>(null)
+  const picked = useRef(0) // until when a clicked link wins over the scroll position
+
+  const pick = (id: string) => {
+    picked.current = performance.now() + 1500
+    setActive(id)
+    const el = document.getElementById(id)
+    if (!el || id === 'home') return
+    el.classList.remove('hm-hit')
+    void el.offsetWidth // restart the animation on a repeated click
+    el.classList.add('hm-hit')
+  }
 
   useEffect(() => {
     let frame = 0
@@ -32,7 +42,7 @@ export default function Nav() {
       }
       const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
       if (atEnd && window.scrollY > 0) current = LINKS[LINKS.length - 1].id
-      setActive(current)
+      if (performance.now() > picked.current) setActive(current)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -78,7 +88,7 @@ export default function Nav() {
           <li aria-hidden className="nav-pill" style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />
           {LINKS.map(({ id, label }) => (
             <li key={id}>
-              <a href={`#${id}`} data-id={id} aria-current={active === id ? 'true' : undefined} className="nav-link">
+              <a href={`#${id}`} onClick={() => pick(id)} data-id={id} aria-current={active === id ? 'true' : undefined} className="nav-link">
                 {label}
               </a>
             </li>
@@ -88,7 +98,7 @@ export default function Nav() {
         <div className="nav-end">
           <CaButton compact />
         <a
-          href="https://twitter.com/hivemind_sol"
+          href="https://twitter.com/hivecoin_sol"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="HIVEMIND on X"

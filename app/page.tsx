@@ -1,11 +1,13 @@
 import './hivemind.css'
 import AddressCheck from '../components/AddressCheck'
 import CaButton from '../components/CaButton'
+import CommunitySection from '../components/CommunitySection'
 import HiveBackground from '../components/HiveBackground'
-import Holders from '../components/Holders'
+import HiveWeb from '../components/HiveWeb'
 import Nav from '../components/Nav'
-import Roadmap from '../components/Roadmap'
+import PauseOffscreen from '../components/PauseOffscreen'
 import SmoothScroll from '../components/SmoothScroll'
+import TokenSection from '../components/TokenSection'
 
 const hexPoints = (r: number) =>
   Array.from({ length: 6 }, (_, i) => {
@@ -13,28 +15,22 @@ const hexPoints = (r: number) =>
     return `${(100 + r * Math.cos(a)).toFixed(2)},${(100 + r * Math.sin(a)).toFixed(2)}`
   }).join(' ')
 
-const facts = [
-  ['1B', 'Total supply'],
-  ['0%', 'Extra token tax'],
-  ['Pump.fun', 'Fair launch'],
-]
-
-const socials = [
-  ['X', '@hivemind_sol', 'https://twitter.com/hivemind_sol'],
-  ['Telegram', 'hivemind_sol', 'https://t.me/hivemind_sol'],
-]
-
 export default function Page() {
   return (
     <div className="hm-page">
       <HiveBackground />
       <SmoothScroll />
+      <PauseOffscreen />
       <Nav />
 
       <main className="relative z-10">
-        <section id="home" className="mx-auto grid min-h-[92svh] max-w-6xl content-center items-center gap-8 px-5 pb-10 pt-24 md:grid-cols-[1.15fr_0.85fr]">
+        <section id="home" className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-8 pt-28 md:pt-32 md:grid-cols-[1.15fr_0.85fr]">
           <div className="order-2 md:order-1">
-            <h1 className="hm-rise text-[clamp(2.1rem,6.2vw,4.5rem)] leading-none">HIVEMIND</h1>
+            <h1 className="hx-title hm-title text-[clamp(3rem,9vw,6.5rem)] leading-[0.95]" aria-label="HIVEMIND">
+              {[...'HIVEMIND'].map((letter, i) => (
+                <span key={i} aria-hidden style={{ animationDelay: `${i * 0.055}s` }}>{letter}</span>
+              ))}
+            </h1>
             <p className="hm-rise mt-5 max-w-md text-lg text-white/70" style={{ animationDelay: '0.1s' }}>
               A community memecoin where every holder is a node in one collective mind.
             </p>
@@ -42,7 +38,7 @@ export default function Page() {
               <img src="/solana.png" alt="" width={128} height={100} className="w-5" />
               Built on Solana
             </p>
-            <div className="hm-rise mt-8 max-w-xl space-y-3" style={{ animationDelay: '0.3s' }}>
+            <div className="hm-rise hx-actions mt-8 max-w-xl space-y-3" style={{ animationDelay: '0.3s' }}>
               <CaButton />
               <AddressCheck />
             </div>
@@ -52,50 +48,35 @@ export default function Page() {
               {[96, 78, 60].map((r, i) => (
                 <polygon key={r} className={`hm-ring hm-ring-${i}`} points={hexPoints(r)} />
               ))}
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <g key={i} transform={`rotate(${i * 60 - 90} 100 100)`}>
+                  <line className="hx-thread" x1="140" y1="100" x2="188" y2="100" style={{ animationDelay: `${0.4 + i * 0.08}s` }} />
+                  <circle className="hx-signal" cx="188" cy="100" r="2.6" style={{ animationDelay: `${1.2 + ((i * 5) % 6) * 0.4}s` }} />
+                  <g className="hx-cell" style={{ animationDelay: `${0.2 + i * 0.08}s` }}>
+                    <polygon className="hx-node" points="196,100 192,107 184,107 180,100 184,93 192,93" />
+                  </g>
+                </g>
+              ))}
             </svg>
             <img src="/logo.png" alt="HIVEMIND logo" width={313} height={286} className="hm-logo" />
           </div>
         </section>
 
-        <section id="holders" className="mx-auto max-w-3xl px-5 py-14">
-          <Holders />
+        <section id="holders" className="hm-reveal mx-auto max-w-6xl px-5 py-8">
+          <HiveWeb />
         </section>
 
-        <section id="token" className="mx-auto max-w-3xl px-5 py-14">
-          <h2 className="text-2xl sm:text-3xl">$HIVE</h2>
-          <dl className="hm-comb mt-8">
-            {facts.map(([value, label]) => (
-              <div key={label} className="hm-comb-cell">
-                <div className="hm-comb-in">
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
+        <section id="token" className="mx-auto max-w-6xl px-5 py-10">
+          <TokenSection />
         </section>
 
-        <section id="roadmap" className="mx-auto max-w-5xl px-5 py-14">
-          <Roadmap />
-        </section>
-
-        <section id="community" className="mx-auto max-w-3xl px-5 py-14">
-          <h2 className="text-2xl sm:text-3xl">Join the hive</h2>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {socials.map(([name, handle, href]) => (
-              <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="cell hm-social">
-                <span className="cell-in flex items-center justify-between gap-4 px-6 py-5">
-                  <span className="font-display text-base">{name}</span>
-                  <span className="text-sm text-white/60">{handle} &rarr;</span>
-                </span>
-              </a>
-            ))}
-          </div>
+        <section id="community" className="mx-auto max-w-6xl px-5 pb-16 pt-8">
+          <CommunitySection />
         </section>
       </main>
 
       <footer className="relative z-10 border-t border-white/[0.06] px-5 py-6 text-center text-xs text-white/40">
-        &copy; 2026 HIVEMIND. $HIVE is a memecoin: its price can go to zero. Not financial advice.
+        &copy; 2026 HIVEMIND
       </footer>
     </div>
   )

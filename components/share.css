@@ -1,0 +1,6 @@
+.sc { margin-top: 1rem; animation: sc-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.sc-canvas { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); background: #07070d; }
+.sc-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.sc-note { margin-top: 0.5rem; color: rgba(255, 255, 255, 0.6); font-size: 0.8125rem; }
+@keyframes sc-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .sc { animation: none; } }

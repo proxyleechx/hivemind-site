@@ -2,9 +2,9 @@ import './globals.css'
 import type { Metadata } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
-import { Michroma } from 'next/font/google'
+import { Space_Grotesk } from 'next/font/google'
 
-const display = Michroma({ weight: '400', subsets: ['latin'], variable: '--font-display' })
+const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' })
 
 const description = 'HIVEMIND is a community memecoin on Solana. $HIVE launches soon on Pump.fun.'
 
