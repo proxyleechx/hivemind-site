@@ -3,26 +3,16 @@ import { getMint } from '../../../lib/mint'
 import { rpc } from '../../../lib/rpc'
 
 /**
- * Market cap at the wallet's first buy. Answers { mcap: null } whenever it cannot be
+ * Market cap at the buy that started the wallet's current holding: if it sold everything
+ * and bought again, the clock restarts. Answers { mcap: null } whenever this cannot be
  * told for sure (tokens received by transfer, very long history, data unavailable).
  */
 
 const WSOL = 'So11111111111111111111111111111111111111112'
 const STABLES = ['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']
-const found = new Map<string, number>() // a first buy never changes
+const found = new Map<string, { at: number; mcap: number }>()
 
-/** The account's successful transactions, oldest first. */
-async function oldestSignatures(account: string) {
-  let before: string | undefined
-  let all: { signature: string; err: unknown }[] = [] // newest first
-  for (let page = 0; page < 3; page++) {
-    const batch: { signature: string; err: unknown }[] = await rpc('getSignaturesForAddress', [account, { limit: 1000, before }])
-    all = all.concat(batch)
-    if (batch.length < 1000) return all.filter((s) => !s.err).map((s) => s.signature).reverse()
-    before = batch[batch.length - 1].signature
-  }
-  return [] // too much history to reach the beginning
-}
+const LOOK_BACK = 25 // transactions
 
 function held(balances: any[] | undefined, owner: string, mint: string) {
   return (balances ?? [])
@@ -57,20 +47,24 @@ async function solPrice(time: number) {
 
 async function entry(owner: string, mint: string): Promise<number | null> {
   const accounts = await rpc('getTokenAccountsByOwner', [owner, { mint }, { encoding: 'jsonParsed' }])
-  const signatures: string[] = []
-  for (const a of accounts.value) signatures.push(...(await oldestSignatures(a.pubkey)).slice(0, 4))
+  const history: { signature: string; slot: number; err: unknown }[] = []
+  for (const a of accounts.value) history.push(...(await rpc('getSignaturesForAddress', [a.pubkey, { limit: LOOK_BACK }])))
+  history.sort((a, b) => b.slot - a.slot) // newest first
 
-  let first: { time: number; tokens: number; usd: number; sol: number } | null = null
-  for (const signature of signatures.slice(0, 8)) {
-    const tx = await rpc('getTransaction', [signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }])
-    const buy = tx && readBuy(tx, owner, mint)
-    if (buy && (!first || tx.blockTime < first.time)) first = { time: tx.blockTime, ...buy }
+  // walk back until the transaction where the wallet went from nothing to something
+  for (const { signature } of history.filter((h) => !h.err).slice(0, LOOK_BACK)) {
+    const tx = await rpc('getTransaction', [signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }])
+    if (!tx) return null
+    const before = held(tx.meta.preTokenBalances, owner, mint)
+    if (before >= 1 || held(tx.meta.postTokenBalances, owner, mint) <= before) continue
+
+    const buy = readBuy(tx, owner, mint)
+    if (!buy) return null
+    const usd = buy.usd || buy.sol * (await solPrice(tx.blockTime))
+    const supply = Number((await rpc('getTokenSupply', [mint])).value.uiAmountString)
+    return (usd / buy.tokens) * supply
   }
-  if (!first) return null
-
-  const usd = first.usd || first.sol * (await solPrice(first.time))
-  const supply = Number((await rpc('getTokenSupply', [mint])).value.uiAmountString)
-  return (usd / first.tokens) * supply
+  return null
 }
 
 export async function GET(request: NextRequest) {
@@ -80,12 +74,12 @@ export async function GET(request: NextRequest) {
 
   const key = `${mint}:${owner}`
   const known = found.get(key)
-  if (known) return Response.json({ mcap: known })
+  if (known && Date.now() - known.at < 60_000) return Response.json({ mcap: known.mcap })
   try {
     const mcap = await entry(owner, mint)
     if (mcap) {
       if (found.size > 5000) found.clear()
-      found.set(key, mcap)
+      found.set(key, { at: Date.now(), mcap })
     }
     return Response.json({ mcap })
   } catch {
