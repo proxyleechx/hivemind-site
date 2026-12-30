@@ -1,137 +1,38 @@
-/* ===== HIVEMIND PROTOCOL ===== */
+.hm-page { position: relative; min-height: 100vh; overflow-x: clip; background: #07070d; color: #fff; }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 4rem;
-}
-
-.hm-page {
-  background: #050510;
-  min-height: 100vh;
-  color: white;
-  overflow-x: hidden;
-}
-
-/* ---- Hero entrance: one authored moment ---- */
-@keyframes hm-entrance {
-  from {
-    filter: blur(12px);
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  40% { opacity: 1; }
-  to {
-    filter: blur(0);
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.hm-hero-title { animation: hm-entrance 1.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.hm-hero-sub   { animation: hm-entrance 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
-.hm-hero-desc  { animation: hm-entrance 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
-.hm-hero-cta   { animation: hm-entrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
-
-/* ---- Hero glow ---- */
-.hm-hero-glow {
-  position: absolute;
-  inset: 0;
+.hm-aurora {
+  position: fixed;
+  inset: -20%;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 60% 45% at 50% 0%, rgba(0,255,136,0.08), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 75% 55%, rgba(139,92,246,0.04), transparent 55%);
+    radial-gradient(40% 35% at 25% 25%, rgba(153, 69, 255, 0.22), transparent 70%),
+    radial-gradient(38% 32% at 78% 70%, rgba(20, 241, 149, 0.14), transparent 70%);
+  animation: hm-drift 18s ease-in-out infinite alternate;
 }
+@keyframes hm-drift { to { transform: translate3d(6%, -4%, 0) scale(1.08); } }
 
-/* ---- Nav ---- */
-.hm-nav { transition: background 0.3s, border-color 0.3s; }
-.hm-nav-solid {
-  background: rgba(5, 5, 16, 0.92);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+.hm-logo {
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.45));
+  animation: hm-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both, hm-float 6s ease-in-out 1s infinite;
 }
+@keyframes hm-float {
+  50% { transform: translateY(-8px); filter: drop-shadow(0 0 30px rgba(153, 69, 255, 0.7)); }
+}
+.hm-rise { animation: hm-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes hm-rise { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } }
 
-.hm-nav-link {
-  position: relative;
-  transition: color 0.2s;
-}
-.hm-nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: #00ff88;
-  border-radius: 1px;
-  transform: translateX(-50%);
-  transition: width 0.2s;
-}
-.hm-nav-link:hover::after,
-.hm-nav-link.active::after {
-  width: 100%;
-}
-
-/* ---- Live indicator ---- */
-@keyframes hm-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-.hm-live { animation: hm-pulse 2s ease-in-out infinite; }
-
-/* ---- Section separator ---- */
-.hm-sep {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
-}
-
-/* ---- Roadmap timeline ---- */
-.hm-timeline { position: relative; }
-.hm-timeline::before {
-  content: '';
-  position: absolute;
-  left: 15px;
-  top: 2.5rem;
-  bottom: 0;
-  width: 1px;
-  background: linear-gradient(to bottom, rgba(0,255,136,0.3), rgba(255,255,255,0.05), transparent);
-}
-
-/* ---- Token bar ---- */
-.hm-bar-fill { transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
-
-/* ---- Holder checker ---- */
-.hm-input {
-  background: rgba(255, 255, 255, 0.03);
+.hm-card {
+  background: #10101b;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: border-color 0.2s, box-shadow 0.2s;
-  caret-color: #00ff88;
+  transition: transform 0.25s, border-color 0.25s;
 }
-.hm-input:focus {
-  border-color: rgba(0, 255, 136, 0.3);
-  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.06);
-  outline: none;
-}
+.hm-card:hover { transform: translateY(-3px); border-color: rgba(20, 241, 149, 0.45); }
 
-@keyframes hm-spin {
-  to { transform: rotate(360deg); }
-}
-.hm-spinner { animation: hm-spin 0.7s linear infinite; }
+.hm-page ::selection { background: rgba(153, 69, 255, 0.4); }
+.hm-page :focus-visible { outline: 2px solid #14f195; outline-offset: 2px; }
 
-/* ---- Theme ---- */
-.hm-page ::selection { background: rgba(0, 255, 136, 0.2); }
-.hm-page :focus-visible {
-  outline: 2px solid rgba(0, 255, 136, 0.4);
-  outline-offset: 2px;
-}
-
-/* ---- Reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .hm-hero-title, .hm-hero-sub, .hm-hero-desc, .hm-hero-cta {
-    animation: none;
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-  .hm-live { animation: none; }
-  .hm-spinner { animation: none; }
+  .hm-aurora, .hm-logo, .hm-rise { animation: none; }
+  .hm-card:hover { transform: none; }
 }
+.hm-page input:focus-visible { outline: none; }

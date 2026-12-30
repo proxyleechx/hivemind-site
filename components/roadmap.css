@@ -1,0 +1,75 @@
+.rm-item { position: relative; padding: 0 0 2rem 3.5rem; }
+.rm-item:last-child { padding-bottom: 0; }
+
+.rm-line {
+  position: absolute;
+  left: 19px;
+  top: 2.5rem;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.rm-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#14f195, #9945ff);
+  opacity: 0.6;
+  transform-origin: top left;
+}
+
+.rm-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #07070d;
+  border: 1px solid rgba(153, 69, 255, 0.45);
+  color: #9945ff;
+}
+.rm-current .rm-node {
+  background: #14f195;
+  border-color: #14f195;
+  color: #07070d;
+  box-shadow: 0 0 0 5px rgba(20, 241, 149, 0.14);
+}
+
+@media (min-width: 768px) {
+  .rm-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rm-item { padding: 3.75rem 1rem 0 0; }
+  .rm-line { left: 40px; right: 0; top: 19px; bottom: auto; width: auto; height: 2px; }
+  .rm-line::after { background: linear-gradient(90deg, #14f195, #9945ff); }
+}
+
+/* Hidden start state exists only while waiting for the observer, which arms it from JS */
+.rm-armed .rm-node,
+.rm-armed .rm-body { opacity: 0; transform: translateY(8px); }
+.rm-armed .rm-line::after { transform: scaleY(0); }
+
+.rm-drawn .rm-node,
+.rm-drawn .rm-body {
+  animation: rm-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 0.18s) both;
+}
+.rm-drawn .rm-line::after {
+  animation: rm-draw-y 0.4s ease-out calc(var(--i) * 0.18s + 0.1s) both;
+}
+
+@keyframes rm-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rm-draw-y { from { transform: scaleY(0); } }
+@keyframes rm-draw-x { from { transform: scaleX(0); } }
+
+@media (min-width: 768px) {
+  .rm-armed .rm-line::after { transform: scaleX(0); }
+  .rm-drawn .rm-line::after { animation-name: rm-draw-x; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-track .rm-node,
+  .rm-track .rm-body { opacity: 1; transform: none; animation: none; }
+  .rm-track .rm-line::after { transform: none; animation: none; }
+}
