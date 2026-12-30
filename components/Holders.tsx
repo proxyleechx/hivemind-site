@@ -33,7 +33,7 @@ export default function Holders() {
       if (stopped) return
       // A failed refresh keeps the last real list on screen
       setData((prev) => (next.state === 'error' && prev.state === 'live' ? prev : next))
-      if (next.state !== 'prelaunch') timer = setTimeout(poll, 10_000)
+      timer = setTimeout(poll, next.state === 'prelaunch' ? 5_000 : 10_000)
     }
 
     poll()
@@ -93,9 +93,20 @@ export default function Holders() {
       </div>
 
       {message ? (
-        <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-8 text-center text-sm text-gray-400">
-          {message}
-        </p>
+        <div className="cell">
+          <div className="cell-in">
+            <ol aria-hidden>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <li key={n} className="flex items-center gap-4 border-b border-white/[0.06] px-4 py-3">
+                  <span className="hex hex-rank">{n}</span>
+                  <span className="h-2 rounded-full bg-white/[0.07]" style={{ width: `${44 - n * 5}%` }} />
+                  <span className="ml-auto text-sm text-white/25">&mdash;</span>
+                </li>
+              ))}
+            </ol>
+            <p className="px-4 py-4 text-sm text-white/60">{message}</p>
+          </div>
+        </div>
       ) : (
         <ol className="relative rounded-xl border border-white/[0.07] bg-white/[0.02] divide-y divide-white/[0.05] overflow-hidden">
           {holders.map((h, i) => (
@@ -104,7 +115,7 @@ export default function Holders() {
               ref={(el) => { el ? rows.current.set(h.address, el) : rows.current.delete(h.address) }}
               className="relative flex items-center gap-3 px-4 py-2.5 text-sm"
             >
-              <span className="w-5 text-gray-600 tabular-nums">{i + 1}</span>
+              <span className="hex hex-rank">{i + 1}</span>
               <a
                 href={`https://solscan.io/account/${h.address}`}
                 target="_blank"

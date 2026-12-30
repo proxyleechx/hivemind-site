@@ -29,8 +29,9 @@ export default function AddressCheck() {
   }
 
   return (
-    <div className="w-full max-w-xl mx-auto">
-      <form onSubmit={check} className="flex gap-2 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 focus-within:border-[#9945ff]/70 transition-colors">
+    <div className="w-full max-w-xl">
+      <form onSubmit={check} className="cell">
+        <div className="cell-in flex gap-2 p-1.5">
         <input
           value={address}
           onChange={(e) => { setAddress(e.target.value); latest.current++; setResult({ state: 'idle' }) }}
@@ -43,13 +44,14 @@ export default function AddressCheck() {
         <button
           type="submit"
           disabled={!address.trim() || result.state === 'checking'}
-          className="shrink-0 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#9945ff] to-[#14f195] text-[#07070d] text-sm font-bold hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          className="hexbtn shrink-0"
         >
           {result.state === 'checking' ? 'Checking…' : 'Check'}
         </button>
+        </div>
       </form>
 
-      <div aria-live="polite" className="text-sm text-center">
+      <div aria-live="polite" className="text-sm">
         {result.state === 'invalid' && <p className="mt-2 text-red-400">That is not a valid Solana address.</p>}
         {result.state === 'error' && <p className="mt-2 text-red-400">Couldn&apos;t reach Solana. Try again in a moment.</p>}
         {result.state === 'prelaunch' && (

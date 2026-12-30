@@ -73,3 +73,6 @@
   .rm-track .rm-body { opacity: 1; transform: none; animation: none; }
   .rm-track .rm-line::after { transform: none; animation: none; }
 }
+
+.rm-node { border: 0; border-radius: 0; width: 40px; height: 44px; margin-top: -2px; background: #2a1650; color: #fff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.rm-current .rm-node { background: #14f195; box-shadow: none; }
