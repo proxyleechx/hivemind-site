@@ -20,13 +20,17 @@ function base58(text: string) {
 
 /** Proof that the sender controls the wallet: an ed25519 signature, valid for a day. */
 export function signedBy(address: string, time: number, signature: string) {
+  const age = Date.now() - time
+  if (!(age > -300_000 && age < 86_400_000)) return false
+  return verified(address, signInText(address, time), signature)
+}
+
+export function verified(address: string, message: string, signature: string) {
   try {
-    const age = Date.now() - time
-    if (!(age > -300_000 && age < 86_400_000)) return false
     const raw = base58(address)
     if (raw.length !== 32) return false
     const key = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), raw]), format: 'der', type: 'spki' })
-    return verify(null, Buffer.from(signInText(address, time)), key, Buffer.from(signature, 'base64'))
+    return verify(null, Buffer.from(message), key, Buffer.from(signature, 'base64'))
   } catch {
     return false
   }

@@ -1,17 +1,16 @@
 'use client'
 
 import { FormEvent, useEffect, useRef, useState } from 'react'
-import { signInText, type Message } from '../lib/signin'
+import { SESSION_EVENT, SESSION_KEY as KEY, signInText, type Message } from '../lib/signin'
 import './chat.css'
 
 type Session = { address: string; time: number; signature: string }
 type State = 'loading' | 'prelaunch' | 'off' | 'error' | 'open'
 
-const KEY = 'hive-chat'
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
 
 /** Phantom, Solflare and Backpack inject a provider into the page. */
-const provider = () => {
+export const provider = () => {
   const w = window as any
   return w.phantom?.solana ?? w.solflare ?? w.backpack ?? w.solana
 }
@@ -87,6 +86,7 @@ export default function Chat() {
       const next = { address, time, signature }
       setSession(next)
       localStorage.setItem(KEY, JSON.stringify(next))
+      window.dispatchEvent(new Event(SESSION_EVENT))
     } catch {
       setNote('Sign-in was cancelled.')
     }
@@ -95,6 +95,7 @@ export default function Chat() {
 
   function leave() {
     localStorage.removeItem(KEY)
+    window.dispatchEvent(new Event(SESSION_EVENT))
     setSession(null)
     provider()?.disconnect?.()
   }

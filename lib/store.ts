@@ -49,3 +49,21 @@ export async function mayPost(wallet: string, seconds: number) {
   }
   return (await redis(['SET', `hive:wait:${wallet}`, 1, 'EX', seconds, 'NX'])) === 'OK'
 }
+
+export type Announcement = { text: string; at: number }
+let memoryNote: Announcement | null = null
+
+export async function getNote(): Promise<Announcement | null> {
+  if (!URL_) return memoryNote
+  const row = await redis(['GET', 'hive:announce'])
+  return row ? JSON.parse(row) : null
+}
+
+/** Kept for ten minutes. An empty text takes it down but still remembers its time. */
+export async function setNote(note: Announcement) {
+  if (!URL_) {
+    memoryNote = note
+    return
+  }
+  await redis(['SET', 'hive:announce', JSON.stringify(note), 'EX', 600])
+}

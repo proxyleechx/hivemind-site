@@ -1,5 +1,6 @@
 import './hivemind.css'
 import AddressCheck from '../components/AddressCheck'
+import Announce from '../components/Announce'
 import CaButton from '../components/CaButton'
 import Chat from '../components/Chat'
 import CommunitySection from '../components/CommunitySection'
@@ -24,6 +25,7 @@ export default function Page() {
       <PauseOffscreen />
       <Nav />
 
+      <Announce />
       <main className="relative z-10">
         <section id="home" className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-8 pt-28 md:pt-32 md:grid-cols-[1.15fr_0.85fr]">
           <div className="order-2 md:order-1">
