@@ -1,6 +1,7 @@
 import './hivemind.css'
 import AddressCheck from '../components/AddressCheck'
 import CaButton from '../components/CaButton'
+import Chat from '../components/Chat'
 import CommunitySection from '../components/CommunitySection'
 import HiveBackground from '../components/HiveBackground'
 import HiveWeb from '../components/HiveWeb'
@@ -66,6 +67,10 @@ export default function Page() {
 
         <section id="holders" className="hm-reveal mx-auto max-w-6xl px-5 py-8">
           <HiveWeb />
+        </section>
+
+        <section id="chat" className="hm-reveal mx-auto max-w-6xl px-5 py-8">
+          <Chat />
         </section>
 
         <section id="token" className="mx-auto max-w-6xl px-5 py-10">

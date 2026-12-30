@@ -8,6 +8,7 @@ import './nav.css'
 const LINKS = [
   { id: 'home', label: 'Home' },
   { id: 'holders', label: 'Hive' },
+  { id: 'chat', label: 'Chat' },
   { id: 'token', label: 'Token' },
   { id: 'community', label: 'Community' },
 ]

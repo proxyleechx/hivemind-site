@@ -1,0 +1,17 @@
+.ch { margin: 1.25rem auto 0; max-width: 44rem; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; background: rgba(12, 12, 20, 0.85); }
+.ch-list { display: flex; flex-direction: column; gap: 0.6rem; height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; }
+.ch-list li { align-self: flex-start; max-width: 85%; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); padding: 0.45rem 0.8rem; animation: ch-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.ch-list li span { font-family: ui-monospace, Consolas, monospace; font-size: 0.6875rem; color: rgba(255, 255, 255, 0.55); }
+.ch-list li p { overflow-wrap: anywhere; font-size: 0.875rem; }
+.ch-list li.ch-mine { align-self: flex-end; border-color: rgba(20, 241, 149, 0.45); }
+.ch-list li.ch-mine span { color: #14f195; }
+.ch-list li.ch-empty { align-self: center; margin: auto; border: 0; color: rgba(255, 255, 255, 0.55); font-size: 0.875rem; }
+@keyframes ch-in { from { opacity: 0; transform: translateY(8px); } }
+.ch-bar { display: flex; gap: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.09); padding: 0.75rem; }
+.ch-bar input { min-width: 0; flex: 1; border-radius: 10px; background: rgba(255, 255, 255, 0.05); padding: 0 0.85rem; font-size: 0.875rem; color: #fff; caret-color: #14f195; }
+.ch-join { flex-wrap: wrap; align-items: center; justify-content: center; }
+.ch-join p { font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); text-align: center; }
+.ch-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0 1rem 0.6rem; font-size: 0.75rem; color: #ff9b9b; }
+.ch-note a { text-decoration: underline; color: #fff; }
+.ch-note button { margin-left: auto; color: rgba(255, 255, 255, 0.5); text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .ch-list li { animation: none; } }
