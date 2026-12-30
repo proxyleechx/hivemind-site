@@ -133,7 +133,7 @@ export default function Chat() {
     : 'No messages yet. Say hi to the hive.'
 
   return (
-    <div ref={box}>
+    <div ref={box} className="ch-wrap">
       <h2 className="web-title">Hive Chat</h2>
       <div className="ch">
         <ul ref={list} className="ch-list" data-lenis-prevent aria-live="polite">

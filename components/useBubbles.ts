@@ -5,7 +5,8 @@ import { PointerEvent, useCallback, useEffect, useRef } from 'react'
 export type Bubble = { key: string; r: number; you?: unknown }
 type Body = { x: number; y: number; vx: number; vy: number; r: number; phase: number }
 
-export const CORE = 56 // radius of the logo bubble fixed in the middle
+export const CORE = 62 // radius of the logo bubble fixed in the middle
+export const SIGNALS = 7
 const round = (v: number) => Math.round(v * 10) / 10 // server and browser must render identical numbers
 
 /** Deterministic golden-angle start, so the first paint is already spread out. */
@@ -29,6 +30,9 @@ export function useBubbles(items: Bubble[], w: number, h: number) {
   const far = useRef<SVGPathElement>(null)
   const spokes = useRef<SVGPathElement>(null)
   const mine = useRef<SVGPathElement>(null)
+  const focus = useRef<SVGPathElement>(null)
+  const signals = useRef<(SVGCircleElement | null)[]>([])
+  const focused = useRef<string | null>(null) // bubble under the pointer or keyboard focus
   list.current = items
 
   const step = useCallback((time: number) => {
@@ -44,8 +48,8 @@ export function useBubbles(items: Bubble[], w: number, h: number) {
     for (const [key, b] of all) {
       if (key === held.current) continue
       // a weak pull to the middle plus a slow wander keeps them drifting
-      b.vx += (w / 2 - b.x) * 0.00005 * (h / w) + Math.sin(time / 1900 + b.phase) * 0.012
-      b.vy += (h / 2 - b.y) * 0.00005 * (w / h) + Math.cos(time / 2300 + b.phase) * 0.012
+      b.vx += (w / 2 - b.x) * 0.000028 * (h / w) + Math.sin(time / 1900 + b.phase) * 0.012
+      b.vy += (h / 2 - b.y) * 0.000028 * (w / h) + Math.cos(time / 2300 + b.phase) * 0.012
       b.vx *= 0.95
       b.vy *= 0.95
       b.x += b.vx
@@ -65,7 +69,7 @@ export function useBubbles(items: Bubble[], w: number, h: number) {
       push(a.x - w / 2, a.y - h / 2, a.r + CORE + 10, 0.4)
       for (let j = 0; j < all.length; j++) {
         const [other, b] = all[j]
-        if (i !== j) push(a.x - b.x, a.y - b.y, a.r + b.r + (w > 500 ? 34 : 14), other === held.current ? 0.5 : 0.2)
+        if (i !== j) push(a.x - b.x, a.y - b.y, a.r + b.r + (w > 500 ? 46 : 14), other === held.current ? 0.5 : 0.2)
       }
       a.x = Math.max(a.r + 2, Math.min(w - a.r - 2, a.x))
       a.y = Math.max(a.r + 2, Math.min(h - a.r - 2, a.y))
@@ -90,6 +94,31 @@ export function useBubbles(items: Bubble[], w: number, h: number) {
     far.current?.setAttribute('d', loose)
     spokes.current?.setAttribute('d', core)
     mine.current?.setAttribute('d', you)
+
+    // the hovered bubble lights up its own connections
+    let lit = ''
+    const on = all.find(([key]) => key === focused.current)?.[1]
+    if (on) {
+      lit = middle + xy(on)
+      for (const [, b] of all) {
+        if (b !== on && Math.hypot(on.x - b.x, on.y - b.y) - on.r - b.r < 150 * reach) lit += `M${xy(on)}L${xy(b)}`
+      }
+    }
+    focus.current?.setAttribute('d', lit)
+
+    // signals: each one leaves a bubble, travels into the core, then picks the next bubble
+    signals.current.forEach((dot, i) => {
+      if (!dot || !all.length) return
+      const t = time / 2600 + i / SIGNALS
+      const a = all[(Math.floor(t) * 5 + i * 3) % all.length][1]
+      const p = (t % 1) ** 1.6 // speeds up as the core pulls it in
+      const d = Math.hypot(a.x - w / 2, a.y - h / 2) || 1
+      const from = 1 - a.r / d, to = CORE / d
+      const k = from + (to - from) * p
+      dot.setAttribute('cx', (w / 2 + (a.x - w / 2) * k).toFixed(1))
+      dot.setAttribute('cy', (h / 2 + (a.y - h / 2) * k).toFixed(1))
+      dot.setAttribute('opacity', Math.sin(Math.PI * (t % 1)).toFixed(2))
+    })
   }, [w, h])
 
   useEffect(() => {
@@ -143,5 +172,5 @@ export function useBubbles(items: Bubble[], w: number, h: number) {
     onLostPointerCapture: () => { held.current = null },
   })
 
-  return { svg, bodies, bind, links: { near, far, spokes, mine } }
+  return { svg, bodies, bind, focused, signals, links: { near, far, spokes, mine, focus } }
 }

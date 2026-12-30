@@ -15,3 +15,11 @@
 .ch-note a { text-decoration: underline; color: #fff; }
 .ch-note button { margin-left: auto; color: rgba(255, 255, 255, 0.5); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .ch-list li { animation: none; } }
+
+/* beside the map: the chat takes the same height as the bubbles */
+@media (min-width: 1024px) {
+  .ch-wrap { display: flex; flex: 1; flex-direction: column; }
+  .ch-wrap .web-title { font-size: 1.25rem; }
+  .ch { display: flex; flex: 1; flex-direction: column; width: 100%; }
+  .ch-list { flex: 1 1 0; height: auto; min-height: 360px; }
+}

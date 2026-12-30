@@ -19,9 +19,11 @@ export default function Nav() {
   const [pill, setPill] = useState({ x: 0, w: 0 })
   const listRef = useRef<HTMLUListElement>(null)
   const picked = useRef(0) // until when a clicked link wins over the scroll position
+  const side = useRef('holders') // Hive and Chat share a row on wide screens
 
   const pick = (id: string) => {
     picked.current = performance.now() + 1500
+    if (id === 'holders' || id === 'chat') side.current = id
     setActive(id)
     const el = document.getElementById(id)
     if (!el || id === 'home') return
@@ -41,6 +43,9 @@ export default function Nav() {
         const el = document.getElementById(id)
         if (el && el.getBoundingClientRect().top <= 140) current = id
       }
+      const hive = document.getElementById('holders')
+      const chat = document.getElementById('chat')
+      if (current === 'chat' && hive && chat && Math.abs(hive.getBoundingClientRect().top - chat.getBoundingClientRect().top) < 40) current = side.current
       const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
       if (atEnd && window.scrollY > 0) current = LINKS[LINKS.length - 1].id
       if (performance.now() > picked.current) setActive(current)

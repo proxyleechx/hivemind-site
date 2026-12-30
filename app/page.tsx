@@ -65,13 +65,15 @@ export default function Page() {
           </div>
         </section>
 
-        <section id="holders" className="hm-reveal mx-auto max-w-6xl px-5 py-8">
-          <HiveWeb />
-        </section>
+        <div className="hm-reveal mx-auto grid max-w-7xl gap-x-6 px-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+          <section id="holders" className="py-8">
+            <HiveWeb />
+          </section>
 
-        <section id="chat" className="hm-reveal mx-auto max-w-6xl px-5 py-8">
-          <Chat />
-        </section>
+          <section id="chat" className="flex flex-col py-8">
+            <Chat />
+          </section>
+        </div>
 
         <section id="token" className="mx-auto max-w-6xl px-5 py-10">
           <TokenSection />
