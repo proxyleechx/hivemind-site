@@ -31,8 +31,10 @@ export default function Page() {
                 <span key={i} aria-hidden style={{ animationDelay: `${i * 0.055}s` }}>{letter}</span>
               ))}
             </h1>
-            <p className="hm-rise mt-5 max-w-md text-lg text-white/70" style={{ animationDelay: '0.1s' }}>
-              A community memecoin where every holder is a node in one collective mind.
+            <p className="hm-rise hm-lead mt-6" style={{ animationDelay: '0.1s' }}>
+              <span>A live on-chain network on Solana.</span>
+              <span>Every holder is a <b>node</b></span>
+              <span>you can see in the <b>hive</b>.</span>
             </p>
             <p className="hm-rise mt-4 flex items-center gap-2 text-sm text-white/60" style={{ animationDelay: '0.2s' }}>
               <img src="/solana.png" alt="" width={128} height={100} className="w-5" />
