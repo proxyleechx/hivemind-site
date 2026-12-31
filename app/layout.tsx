@@ -9,10 +9,11 @@ const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' }
 const description = 'HIVEMIND is a memecoin with a live on-chain holder network on Solana. $HIVE launches soon on Pump.fun.'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.hivecoin.pro'),
   title: 'HIVEMIND | $HIVE on Solana',
   description,
   openGraph: { title: 'HIVEMIND', description, type: 'website' },
-  twitter: { card: 'summary', title: 'HIVEMIND', description },
+  twitter: { card: 'summary_large_image', title: 'HIVEMIND', description },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
