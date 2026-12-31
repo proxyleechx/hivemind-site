@@ -5,7 +5,7 @@ export const signInText = (address: string, time: number) =>
   `HIVEMIND holder chat (hivecoin.pro)\nSigning costs nothing and moves nothing.\nWallet: ${address}\nTime: ${time}`
 
 /** The only wallet that may post announcements. */
-export const DEV_WALLET = '2gMDZXx2dMuMiaTuDzqkaV7RHJTUDqfrC4yLQAvJo2qQ'
+export const DEV_WALLET = '79GYPWQhaxAB6Hv8FNZc66KxV4Qg496y9enDbznRKG8H'
 
 /** Signed for every announcement, so a saved chat sign-in can never post one. */
 export const announceText = (time: number, text: string) =>
